@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>File Sharing</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg,#f5f7fa,#c3cfe2);
+    min-height:100vh;
+}
+
+/* NAVBAR */
+nav{
+    background:#fff;
+    padding:1rem 2rem;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo{
+    font-size:1.5rem;
+    font-weight:bold;
+    color:#2563eb;
+}
+
+.sign-in-btn{
+    background:#2563eb;
+    color:#fff;
+    border:none;
+    padding:0.6rem 1.5rem;
+    border-radius:20px;
+    cursor:pointer;
+}
+
+/* LAYOUT */
+.container{
+    max-width:1200px;
+    margin:auto;
+    padding:3rem 2rem;
+    display:flex;
+    gap:2rem;
+    justify-content:center;
+}
+
+/* CARD */
+.card{
+    background:#fff;
+    border-radius:16px;
+    padding:2.5rem;
+    width:420px;
+    box-shadow:0 4px 20px rgba(0,0,0,0.08);
+}
+
+.card-title{
+    font-size:1.6rem;
+    margin-bottom:1.5rem;
+    color:#1e293b;
+}
+
+/* UPLOAD */
+.upload-area{
+    border:2px dashed #94a3b8;
+    border-radius:12px;
+    padding:2.5rem;
+    text-align:center;
+    cursor:pointer;
+    background:#f8fafc;
+}
+
+.upload-area.dragover{
+    background:#dbeafe;
+    border-color:#2563eb;
+}
+
+input[type="file"]{display:none;}
+
+/* FILE INFO */
+.file-name{
+    margin-top:1rem;
+    color:#2563eb;
+    font-weight:500;
+    font-size:0.9rem;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+}
+
+/* PROGRESS */
+.progress-container{margin-top:15px;}
+.progress-text{text-align:center;font-size:0.9rem;color:#2563eb;margin-bottom:6px;}
+.progress-bg{width:100%;height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden;}
+.progress-bar{height:100%;width:0%;background:#2563eb;transition:width 0.2s ease;}
+
+/* INPUT + BUTTON */
+.input-field{
+    width:100%;
+    padding:0.9rem;
+    border:2px solid #e2e8f0;
+    border-radius:8px;
+    margin-bottom:1rem;
+}
+
+.btn{
+    width:100%;
+    padding:0.9rem;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:1rem;
+}
+
+.btn-primary{background:#2563eb;color:white;margin-top:1rem;}
+.btn-secondary{background:#2563eb;color:white;}
+
+.hidden{display:none;}
+
+/* MODAL */
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+
+.modal.hidden{display:none;}
+
+.modal-content{
+    background:#fff;
+    padding:25px;
+    border-radius:10px;
+    width:300px;
+    text-align:center;
+}
+
+.key-box{
+    background:#f0f2f5;
+    padding:10px;
+    font-size:20px;
+    font-weight:bold;
+    margin:10px 0;
+    letter-spacing:2px;
+}
+
+.receive-error{
+    color:#dc2626;
+    background:#fee2e2;
+    padding:0.6rem;
+    border-radius:6px;
+    margin-bottom:1rem;
+    text-align:center;
+    font-size:0.9rem;
+}
+
+/* =========================
+   MOBILE RESPONSIVENESS
+   ========================= */
+
+@media (max-width: 900px){
+    .container{
+        flex-direction:column;
+        align-items:center;
+        padding:2rem 1rem;
+    }
+    .card{
+        width:100%;
+        max-width:480px;
+    }
+}
+
+@media (max-width: 480px){
+    nav{
+        padding:0.8rem 1rem;
+    }
+    .logo{
+        font-size:1.2rem;
+    }
+    .sign-in-btn{
+        padding:0.4rem 1.1rem;
+        font-size:0.85rem;
+    }
+    .card{
+        padding:1.6rem;
+    }
+    .card-title{
+        font-size:1.3rem;
+        text-align:center;
+    }
+    .upload-area{
+        padding:1.8rem 1rem;
+        font-size:0.9rem;
+    }
+    .btn{
+        padding:0.85rem;
+        font-size:0.95rem;
+    }
+    .modal-content{
+        width:90%;
+        max-width:320px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">File Sharing</div>
+    <button class="sign-in-btn">👤</button>
+</nav>
+
+<div class="container">
+
+
+<form id="uploadForm" class="card">
+    <h2 class="card-title">Send Data</h2>
+
+    <div class="upload-area" id="uploadArea">
+        <p>Tap to choose file<br><small>(or drop on desktop)</small></p>
+    </div>
+
+    <input type="file" id="fileInput" name="file">
+    <div class="file-name" id="fileName"></div>
+
+    <button class="btn btn-primary">Send</button>
+
+    <div id="progressContainer" class="progress-container hidden">
+        <div class="progress-text" id="progressText">Uploading...</div>
+        <div class="progress-bg">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </div>
+</form>
+
+<div class="card">
+    <h2 class="card-title">Receive Data</h2>
+
+    {% if receive_error %}
+        <div class="receive-error">{{ receive_error }}</div>
+    {% endif %}
+
+    <button class="btn btn-secondary" id="receiveBtn">Receive Data</button>
+
+    <form method="POST" id="receiveForm" class="hidden">
+        <input type="text" name="access_key" class="input-field"
+               placeholder="Enter access key" required>
+        <button type="submit" name="receive" class="btn btn-primary">
+            Download File
+        </button>
+    </form>
+</div>
+
+</div>
+
+<div id="keyModal" class="modal hidden">
+    <div class="modal-content">
+        <h3>Upload Successful 🎉</h3>
+        <p>Your Access Key</p>
+        <div class="key-box" id="keyText"></div>
+        <button class="btn btn-primary" onclick="copyKey()">Copy</button><br><br>
+        <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+    </div>
+</div>
+
+<script>
+const uploadArea=document.getElementById("uploadArea");
+const fileInput=document.getElementById("fileInput");
+const fileName=document.getElementById("fileName");
+
+uploadArea.onclick=()=>fileInput.click();
+
+fileInput.onchange=()=>{
+    if(fileInput.files.length){
+        const f=fileInput.files[0];
+        fileName.innerText=`Selected: ${f.name}`;
+    }
+};
+
+uploadArea.ondragover=e=>{e.preventDefault();uploadArea.classList.add("dragover");};
+uploadArea.ondragleave=()=>uploadArea.classList.remove("dragover");
+uploadArea.ondrop=e=>{
+    e.preventDefault();
+    uploadArea.classList.remove("dragover");
+    fileInput.files=e.dataTransfer.files;
+    fileInput.dispatchEvent(new Event("change"));
+};
+
+const form=document.getElementById("uploadForm");
+const progressContainer=document.getElementById("progressContainer");
+const progressBar=document.getElementById("progressBar");
+const progressText=document.getElementById("progressText");
+
+form.onsubmit=e=>{
+    e.preventDefault();
+    if(!fileInput.files.length) return alert("Select a file");
+
+    const data=new FormData();
+    data.append("file",fileInput.files[0]);
+    data.append("upload","1");
+
+    const xhr=new XMLHttpRequest();
+    xhr.open("POST","/homepage",true);
+    progressContainer.classList.remove("hidden");
+
+    xhr.upload.onprogress=e=>{
+        if(e.lengthComputable){
+            const p=Math.round((e.loaded/e.total)*100);
+            progressBar.style.width=p+"%";
+            progressText.innerText="Uploading "+p+"%";
+        }
+    };
+
+    xhr.onload=()=>{
+        const res=JSON.parse(xhr.responseText);
+        if(res.success){
+            document.getElementById("keyText").innerText=res.access_key;
+            document.getElementById("keyModal").classList.remove("hidden");
+        }
+    };
+
+    xhr.send(data);
+};
+
+function closeModal(){
+    document.getElementById("keyModal").classList.add("hidden");
+}
+function copyKey(){
+    navigator.clipboard.writeText(document.getElementById("keyText").innerText);
+    alert("Access key copied!");
+}
+
+document.getElementById("receiveBtn").onclick=()=>{
+    document.getElementById("receiveBtn").classList.add("hidden");
+    document.getElementById("receiveForm").classList.remove("hidden");
+};
+</script>
+
+</body>
+</html>

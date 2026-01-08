@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sign Up</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body{
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            height:100vh;
+            background:#f0f2f5;
+            margin:0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .signup-box{
+            width:360px;
+            padding:25px;
+            background:#fff;
+            border-radius:10px;
+            box-shadow:0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .signup-box h1{
+            text-align:center;
+            margin-bottom:20px;
+            color:#333;
+        }
+
+        .signup-box input[type="email"],
+        .signup-box input[type="text"],
+        .signup-box input[type="password"]{
+            width:95%;
+            height:38px;
+            margin-bottom:8px;
+            border-radius:5px;
+            border:1px solid #ccc;
+            padding-left:10px;
+            font-size:15px;
+        }
+
+        .signup-box button{
+            width:100%;
+            height:40px;
+            border:none;
+            border-radius:5px;
+            background:blue;
+            color:white;
+            font-size:18px;
+            cursor:pointer;
+        }
+
+        .signup-box button:hover{
+            background:darkblue;
+        }
+
+        .pass-error{
+            color:red;
+            font-size:13px;
+            margin-bottom:8px;
+        }
+
+        .pass-success{
+            color:green;
+            font-size:13px;
+            margin-bottom:8px;
+        }
+
+        .signup-box p{
+            text-align:center;
+            margin-top:15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="signup-box">
+    <h1>Create Account</h1>
+
+    {% if error %}
+        <div class="pass-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" onsubmit="return validateForm()">
+
+        <input type="email" name="email" placeholder="Email" required>
+
+        <input type="text" name="username" placeholder="Username" required>
+
+        <input type="password" id="password" name="password"
+               placeholder="Password" onkeyup="checkPassword()" required>
+
+        <div id="passMsg" class="pass-error"></div>
+
+        <input type="password" id="confirmpassword" name="confirmpassword"
+               placeholder="Confirm Password" onkeyup="checkPassword()" required>
+
+        <div id="confirmMsg" class="pass-error"></div>
+
+        <input type="checkbox" onclick="togglePassword()"> Show Password
+        <br><br>
+
+        <button type="submit">Sign Up</button>
+
+        <p>Already have an account?
+            <a href="{{ url_for('login') }}">Sign In</a>
+        </p>
+    </form>
+</div>
+
+<script>
+function togglePassword(){
+    let p1 = document.getElementById("password");
+    let p2 = document.getElementById("confirmpassword");
+
+    p1.type = p1.type === "password" ? "text" : "password";
+    p2.type = p2.type === "password" ? "text" : "password";
+}
+
+function checkPassword(){
+    let pass = document.getElementById("password").value;
+    let confirm = document.getElementById("confirmpassword").value;
+
+    let passMsg = document.getElementById("passMsg");
+    let confirmMsg = document.getElementById("confirmMsg");
+
+    let errors = [];
+
+    if(pass.length < 8){
+        errors.push("• Minimum 8 characters");
+    }
+    if(!/[A-Z]/.test(pass)){
+        errors.push("• At least one uppercase letter");
+    }
+    if(!/[0-9]/.test(pass)){
+        errors.push("• At least one number");
+    }
+    if(!/[@$!%*?&]/.test(pass)){
+        errors.push("• At least one special character (@$!%*?&)");
+    }
+
+    if(errors.length > 0){
+        passMsg.innerHTML = errors.join("<br>");
+        passMsg.className = "pass-error";
+    }else{
+        passMsg.innerHTML = "Strong password ✔";
+        passMsg.className = "pass-success";
+    }
+
+    if(confirm !== ""){
+        if(pass !== confirm){
+            confirmMsg.innerHTML = "Passwords do not match";
+            confirmMsg.className = "pass-error";
+        }else{
+            confirmMsg.innerHTML = "Passwords match ✔";
+            confirmMsg.className = "pass-success";
+        }
+    }
+}
+
+function validateForm(){
+    let pass = document.getElementById("password").value;
+    let confirm = document.getElementById("confirmpassword").value;
+
+    if(pass.length < 8 ||
+       !/[A-Z]/.test(pass) ||
+       !/[0-9]/.test(pass) ||
+       !/[@$!%*?&]/.test(pass)){
+        alert("Password does not meet requirements!");
+        return false;
+    }
+
+    if(pass !== confirm){
+        alert("Passwords do not match!");
+        return false;
+    }
+    return true;
+}
+</script>
+
+</body>
+</html>
